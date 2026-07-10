@@ -1,6 +1,47 @@
 {
   "app": {
     "name": "BARBER KOZIM OS",
-    "locale": "Русский"
+    "owner": "Козим ака",
+    "localeName": "Русский",
+    "switchLanguage": "Сменить язык"
+  },
+  "nav": {
+    "dashboard": "Главная",
+    "appointments": "Записи",
+    "clients": "Клиенты",
+    "services": "Услуги",
+    "barbers": "Мастера",
+    "analytics": "Аналитика",
+    "settings": "Настройки",
+    "login": "Вход"
+  },
+  "actions": {
+    "addAppointment": "Добавить запись",
+    "addClient": "Добавить клиента",
+    "markArrival": "Отметить приход",
+    "completeVisit": "Завершить визит",
+    "reschedule": "Перенести",
+    "cancelAppointment": "Отменить запись",
+    "confirm": "Подтвердить",
+    "start": "Начать",
+    "noShow": "Не пришел"
+  },
+  "appointmentStatus": {
+    "PENDING": "Ожидает",
+    "CONFIRMED": "Подтверждена",
+    "ARRIVED": "Пришел",
+    "IN_PROGRESS": "В работе",
+    "COMPLETED": "Завершена",
+    "CANCELLED": "Отменена",
+    "NO_SHOW": "Не пришел"
+  },
+  "screens": {
+    "dashboard": "Записи, выручка и свободные окна на сегодня готовы.",
+    "appointments": "Дневное расписание и недельный календарь.",
+    "clients": "Профиль, история и бонусные баллы.",
+    "services": "Цена, длительность и активные позиции.",
+    "barbers": "График, клиенты и результат за сегодня.",
+    "analytics": "Выручка, визиты и эффективность мастеров.",
+    "settings": "Профиль салона, язык и рабочий режим."
   }
 }
