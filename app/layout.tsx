@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "BARBER KOZIM OS",
-  description: "Bilingual salon-management foundation for BARBER KOZIM in Kokand.",
+  description: "Premium bilingual salon-management MVP for BARBER KOZIM in Kokand.",
   applicationName: "BARBER KOZIM OS",
   manifest: "/manifest.webmanifest",
 };
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1f7a5c",
+  themeColor: "#171513",
 };
 
 export default function RootLayout({
@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru">
+    <html lang="uz">
       <body>{children}</body>
     </html>
   );

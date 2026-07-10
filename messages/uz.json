@@ -1,6 +1,47 @@
 {
   "app": {
     "name": "BARBER KOZIM OS",
-    "locale": "O'zbek"
+    "owner": "Kozim aka",
+    "localeName": "O'zbek",
+    "switchLanguage": "Tilni almashtirish"
+  },
+  "nav": {
+    "dashboard": "Bosh sahifa",
+    "appointments": "Yozuvlar",
+    "clients": "Mijozlar",
+    "services": "Xizmatlar",
+    "barbers": "Ustalar",
+    "analytics": "Tahlil",
+    "settings": "Sozlamalar",
+    "login": "Kirish"
+  },
+  "actions": {
+    "addAppointment": "Yozuv qo'shish",
+    "addClient": "Mijoz qo'shish",
+    "markArrival": "Keldi deb belgilash",
+    "completeVisit": "Tashrifni yakunlash",
+    "reschedule": "Vaqtni o'zgartirish",
+    "cancelAppointment": "Yozuvni bekor qilish",
+    "confirm": "Tasdiqlash",
+    "start": "Boshlash",
+    "noShow": "Kelmadi"
+  },
+  "appointmentStatus": {
+    "PENDING": "Kutilmoqda",
+    "CONFIRMED": "Tasdiqlangan",
+    "ARRIVED": "Kelgan",
+    "IN_PROGRESS": "Jarayonda",
+    "COMPLETED": "Yakunlangan",
+    "CANCELLED": "Bekor qilingan",
+    "NO_SHOW": "Kelmadi"
+  },
+  "screens": {
+    "dashboard": "Bugungi navbatlar, tushum va bo'sh vaqtlar tayyor.",
+    "appointments": "Kunlik jadval va haftalik ko'rinish.",
+    "clients": "Profil, tarix va sodiqlik ballari.",
+    "services": "Narx, davomiylik va faol xizmatlar.",
+    "barbers": "Ish jadvali, mijozlar va bugungi natija.",
+    "analytics": "Daromad, tashriflar va ustalar samaradorligi.",
+    "settings": "Salon profili, til va ish tartibi."
   }
 }

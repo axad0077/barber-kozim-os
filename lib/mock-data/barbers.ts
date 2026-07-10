@@ -1,0 +1,43 @@
+import type { Barber } from "@/types/domain";
+
+export const barbers: Barber[] = [
+  {
+    id: "barber-kozim",
+    name: "Kozim aka",
+    role: "Bosh usta",
+    phone: "+998 90 777 12 12",
+    rating: 4.9,
+    status: "ACTIVE",
+    avatarInitials: "KA",
+    workHours: "09:00 - 20:00",
+    todayClientIds: ["client-aziz", "client-sardor", "client-rustam"],
+    revenueToday: { amount: 340000, currency: "UZS" },
+    specialties: ["Fade", "Soch + soqol", "Premium kompleks"],
+  },
+  {
+    id: "barber-javohir",
+    name: "Javohir",
+    role: "Usta",
+    phone: "+998 91 404 33 44",
+    rating: 4.7,
+    status: "ACTIVE",
+    avatarInitials: "JA",
+    workHours: "10:00 - 19:00",
+    todayClientIds: ["client-bekzod", "client-diyor"],
+    revenueToday: { amount: 180000, currency: "UZS" },
+    specialties: ["Bolalar soch turmagi", "Soqol"],
+  },
+  {
+    id: "barber-ali",
+    name: "Ali",
+    role: "Usta yordamchisi",
+    phone: "+998 93 888 20 20",
+    rating: 4.5,
+    status: "INACTIVE",
+    avatarInitials: "AL",
+    workHours: "Dam olish",
+    todayClientIds: [],
+    revenueToday: { amount: 0, currency: "UZS" },
+    specialties: ["Klassik soch turmagi"],
+  },
+];
