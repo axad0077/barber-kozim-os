@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { withLocale } from "@/lib/i18n/dictionaries";

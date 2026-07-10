@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { SupportedLocale } from "@/types/domain";

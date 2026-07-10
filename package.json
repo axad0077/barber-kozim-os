@@ -13,7 +13,8 @@
     "format:write": "prettier --write .",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "validate:demo": "tsx lib/demo/validation.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.12.0",

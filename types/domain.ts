@@ -112,3 +112,21 @@ export type AnalyticsSnapshot = {
   barberPerformance: TopMetric[];
   revenueSeries: RevenuePoint[];
 };
+
+export type ShopSettingsDemo = {
+  shopName: string;
+  phone: string;
+  address: string;
+  weekdayHours: string;
+  weekendHours: string;
+  defaultLanguage: SupportedLocale;
+  loyaltyThreshold: number;
+};
+
+export type ToastTone = "success" | "error" | "info";
+
+export type DemoToast = {
+  id: string;
+  tone: ToastTone;
+  message: string;
+};

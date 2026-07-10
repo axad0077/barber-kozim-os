@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { DemoProvider } from "@/components/demo/DemoProvider";
+import { ToastViewport } from "@/components/demo/ToastViewport";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +23,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="uz">
-      <body>{children}</body>
+      <body>
+        <DemoProvider>
+          {children}
+          <ToastViewport />
+        </DemoProvider>
+      </body>
     </html>
   );
 }
