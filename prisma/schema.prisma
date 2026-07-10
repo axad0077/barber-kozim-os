@@ -1,0 +1,386 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum RoleName {
+  OWNER
+  ADMIN
+  BARBER
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentSource {
+  STAFF
+  ONLINE
+  TELEGRAM
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  VOID
+}
+
+enum LoyaltyTransactionType {
+  EARNED
+  REDEEMED
+  ADJUSTED
+  EXPIRED
+}
+
+enum NotificationChannel {
+  TELEGRAM
+  SMS
+  IN_APP
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum NotificationType {
+  APPOINTMENT_CONFIRMATION
+  REMINDER
+  CANCELLATION
+  LOYALTY_UPDATE
+  CUSTOM
+}
+
+enum Locale {
+  ru
+  uz
+}
+
+model Shop {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  ownerUserId String?  @unique
+  owner       User?    @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  settings            ShopSettings?
+  users               User[]               @relation("ShopUsers")
+  roles               Role[]
+  barbers             Barber[]
+  clients             Client[]
+  services            Service[]
+  appointments        Appointment[]
+  visits              Visit[]
+  payments            Payment[]
+  loyaltyTransactions LoyaltyTransaction[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  shopId       String
+  name         String
+  phone        String
+  email        String?
+  passwordHash String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  shop                        Shop                 @relation("ShopUsers", fields: [shopId], references: [id], onDelete: Cascade)
+  ownedShop                   Shop?                @relation("ShopOwner")
+  roles                       UserRole[]
+  barber                      Barber?
+  cancelledAppointments       Appointment[]        @relation("AppointmentCancelledBy")
+  createdLoyaltyTransactions  LoyaltyTransaction[] @relation("LoyaltyCreatedBy")
+  auditLogs                   AuditLog[]           @relation("AuditActor")
+
+  @@unique([shopId, phone])
+  @@unique([shopId, email])
+  @@index([shopId, isActive])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  shopId      String
+  name        RoleName
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  shop  Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  users UserRole[]
+
+  @@unique([shopId, name])
+}
+
+model UserRole {
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model Barber {
+  id               String    @id @default(cuid())
+  shopId           String
+  userId           String?   @unique
+  displayName      String
+  phone            String?
+  bio              String?
+  isActive         Boolean   @default(true)
+  defaultWorkStart String?
+  defaultWorkEnd   String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  shop         Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  visits       Visit[]
+
+  @@index([shopId, isActive])
+}
+
+model Client {
+  id                String    @id @default(cuid())
+  shopId            String
+  fullName          String
+  phone             String
+  telegramChatId    String?
+  preferredLanguage Locale    @default(ru)
+  notes             String?
+  loyaltyBalance    Int       @default(0)
+  lastVisitAt       DateTime?
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  shop                Shop                 @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  appointments        Appointment[]
+  visits              Visit[]
+  payments            Payment[]
+  loyaltyTransactions LoyaltyTransaction[]
+  notifications       Notification[]
+
+  @@unique([shopId, phone])
+  @@index([shopId, fullName])
+}
+
+model Service {
+  id              String    @id @default(cuid())
+  shopId          String
+  nameRu          String
+  nameUz          String
+  descriptionRu   String?
+  descriptionUz   String?
+  durationMinutes Int
+  basePrice       Decimal   @default(0) @db.Decimal(10, 2)
+  isActive        Boolean   @default(true)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  shop         Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  visits       Visit[]
+
+  @@index([shopId, isActive])
+}
+
+model Appointment {
+  id                 String            @id @default(cuid())
+  shopId             String
+  clientId           String
+  barberId           String
+  serviceId          String
+  status             AppointmentStatus @default(PENDING)
+  source             AppointmentSource @default(STAFF)
+  startAt            DateTime
+  endAt              DateTime
+  notes              String?
+  cancelledAt        DateTime?
+  cancelledByUserId  String?
+  cancellationReason String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  shop              Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  client            Client   @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  barber            Barber   @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  service           Service  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  cancelledByUser   User?    @relation("AppointmentCancelledBy", fields: [cancelledByUserId], references: [id], onDelete: SetNull)
+  visit             Visit?
+  notifications     Notification[]
+
+  @@index([shopId, status, startAt])
+  @@index([shopId, startAt, endAt])
+  @@index([barberId, startAt, endAt])
+  @@index([clientId, startAt])
+  @@index([serviceId])
+}
+
+model Visit {
+  id            String    @id @default(cuid())
+  shopId        String
+  appointmentId String?   @unique
+  clientId      String
+  barberId      String
+  serviceId     String
+  startedAt     DateTime?
+  completedAt   DateTime?
+  finalPrice    Decimal   @default(0) @db.Decimal(10, 2)
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  shop                Shop                 @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  appointment         Appointment?         @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  client              Client               @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  barber              Barber               @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  service             Service              @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  payments            Payment[]
+  loyaltyTransactions LoyaltyTransaction[]
+
+  @@index([shopId, completedAt])
+  @@index([clientId, completedAt])
+  @@index([barberId, completedAt])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  shopId    String
+  visitId   String
+  clientId  String
+  amount    Decimal       @db.Decimal(10, 2)
+  method    PaymentMethod
+  status    PaymentStatus @default(PENDING)
+  paidAt    DateTime?
+  notes     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  visit  Visit  @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  client Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, status, paidAt])
+  @@index([visitId])
+  @@index([clientId])
+}
+
+model LoyaltyTransaction {
+  id              String                 @id @default(cuid())
+  shopId          String
+  clientId        String
+  visitId         String?
+  type            LoyaltyTransactionType
+  points          Int
+  balanceAfter    Int
+  reason          String?
+  createdByUserId String?
+  createdAt       DateTime               @default(now())
+
+  shop          Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  client        Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  visit         Visit? @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  createdByUser User?  @relation("LoyaltyCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, clientId, createdAt])
+  @@index([visitId])
+}
+
+model Notification {
+  id            String              @id @default(cuid())
+  shopId        String
+  clientId      String?
+  appointmentId String?
+  channel       NotificationChannel
+  type          NotificationType
+  status        NotificationStatus  @default(QUEUED)
+  language      Locale              @default(ru)
+  payload       Json?
+  errorMessage  String?
+  scheduledFor  DateTime?
+  sentAt        DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  shop        Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  client      Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, status, scheduledFor])
+  @@index([clientId])
+  @@index([appointmentId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  shopId      String
+  actorUserId String?
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  shop      Shop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  actorUser User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, entityType, entityId])
+  @@index([shopId, actorUserId, createdAt])
+  @@index([shopId, action, createdAt])
+}
+
+model ShopSettings {
+  id                           String   @id @default(cuid())
+  shopId                       String   @unique
+  shopName                     String
+  phone                        String?
+  address                      String?
+  timezone                     String   @default("Asia/Tashkent")
+  currency                     String   @default("UZS")
+  defaultLanguage              Locale   @default(ru)
+  bookingEnabled               Boolean  @default(false)
+  loyaltyEnabled               Boolean  @default(true)
+  telegramNotificationsEnabled Boolean  @default(false)
+  workingHours                 Json?
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
